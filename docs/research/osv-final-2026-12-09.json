@@ -1,0 +1,7 @@
+{
+  "retrieved_at_utc": "2026-12-09T05:24:21.428350+00:00",
+  "source": "https://api.osv.dev/v1/querybatch",
+  "maven_coordinates": 117,
+  "upstream_commit": "a099bea0461395fc5439b68a0e4bf234686e2a83",
+  "findings": {}
+}

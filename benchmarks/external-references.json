@@ -1,0 +1,64 @@
+{
+  "data_source": "EXTERNAL_REFERENCE",
+  "reviewed_date_kst": "2026-12-09",
+  "records": [
+    {
+      "device_model": "BITMAIN ANTMINER S21",
+      "environment": "Manufacturer hardware specification; ASIC",
+      "algorithm": "SHA-256",
+      "specified_hashrate_h_s": 200000000000000,
+      "source": "https://support.bitmain.com/hc/en-us/articles/23794895251609-S21-Specification"
+    },
+    {
+      "device_model": "BITMAIN ANTMINER L9",
+      "environment": "Manufacturer hardware specification; ASIC",
+      "algorithm": "Scrypt",
+      "specified_hashrate_h_s": 16000000000,
+      "source": "https://support.bitmain.com/hc/en-us/articles/33850555425305-L9-Specifications"
+    }
+  ],
+  "smartphone_benchmark": {
+    "project": "Primo ARM Miner",
+    "version": "1.1.1",
+    "measurement_date": "2026-11-24",
+    "source": "https://github.com/PrimoLab/primo-arm-miner/blob/a099bea0461395fc5439b68a0e4bf234686e2a83/docs/PERFORMANCE.md",
+    "conditions": "Offline, every core active, plugged in, sustained clock limit, median of three five-minute runs after warm-up",
+    "records": [
+      {
+        "device_model": "Galaxy S9+",
+        "soc": "Exynos 9810",
+        "sha256d_hashrate_h_s": 87100000,
+        "scrypt_hashrate_h_s": 20700,
+        "sha256d_approximate": false
+      },
+      {
+        "device_model": "Galaxy S9",
+        "soc": "Snapdragon 845",
+        "sha256d_hashrate_h_s": 64000000,
+        "scrypt_hashrate_h_s": 15200,
+        "sha256d_approximate": true
+      },
+      {
+        "device_model": "Galaxy S8",
+        "soc": "Exynos 8895",
+        "sha256d_hashrate_h_s": 78000000,
+        "scrypt_hashrate_h_s": 19200,
+        "sha256d_approximate": false
+      },
+      {
+        "device_model": "Galaxy S10+",
+        "soc": "Exynos 9820",
+        "sha256d_hashrate_h_s": 70500000,
+        "scrypt_hashrate_h_s": 17300,
+        "sha256d_approximate": false
+      },
+      {
+        "device_model": "Galaxy A21s",
+        "soc": "Exynos 850",
+        "sha256d_hashrate_h_s": 64300000,
+        "scrypt_hashrate_h_s": 13900,
+        "sha256d_approximate": false
+      }
+    ]
+  }
+}

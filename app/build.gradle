@@ -1,0 +1,139 @@
+buildscript {
+    configurations.classpath.resolutionStrategy.eachDependency {
+        // Keep vulnerable build-time libraries out of the resolved plugin classpath.
+        def patched = [
+            'com.google.guava:guava': '33.8.0-jre',
+            'org.apache.commons:commons-compress': '1.28.0',
+            'org.bitbucket.b_c:jose4j': '0.9.6',
+            'org.jdom:jdom2': '2.0.6.1',
+            'org.jetbrains.kotlin:kotlin-gradle-plugin': '2.4.21'
+        ]
+        def selected = patched["${requested.group}:${requested.name}".toString()]
+        if (requested.group == 'io.netty' && requested.version.startsWith('4.1.')) selected = '4.1.141.Final'
+        if (requested.group == 'org.bouncycastle' && requested.name.endsWith('-jdk18on')) selected = '1.87'
+        if (selected) useVersion(selected)
+    }
+}
+
+plugins {
+    id 'com.android.application' version '9.3.3'
+}
+
+def gitSha = providers.environmentVariable('ARMINE_GIT_SHA').getOrElse('uncommitted')
+if (!(gitSha ==~ /(?:[0-9a-f]{40}|uncommitted)/)) {
+    throw new GradleException('ARMINE_GIT_SHA must be a full commit SHA or uncommitted')
+}
+
+android {
+    namespace 'dev.armine'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    ndkVersion '27.3.13750724'
+
+    defaultConfig {
+        applicationId 'dev.armine'
+        minSdk 29
+        targetSdk 36
+        versionCode 3
+        versionName '0.2.0'
+        buildConfigField 'String', 'GIT_SHA', '"' + gitSha + '"'
+        ndk { abiFilters 'arm64-v8a' }
+        externalNativeBuild.cmake.targets 'armine'
+    }
+    buildFeatures { buildConfig true }
+    buildTypes {
+        release { vcsInfo { include = false } }
+    }
+    externalNativeBuild {
+        cmake {
+            path 'src/main/cpp/CMakeLists.txt'
+            version '3.22.1'
+        }
+    }
+    sourceSets {
+        main.assets.srcDirs += layout.buildDirectory.dir('generated/legal')
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    testOptions {
+        unitTests.all {
+            def hostLibrary = providers.gradleProperty('armineHostLibrary').getOrElse('')
+            systemProperty 'armine.hostLibrary', hostLibrary
+            if (hostLibrary) jvmArgs "-Djava.library.path=${hostLibrary}"
+        }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+tasks.register('packageLegal', Sync) {
+    into layout.buildDirectory.dir('generated/legal')
+    from(rootProject.file('LICENSE'))
+    from(rootProject.file('NOTICE'))
+    from(rootProject.file('THIRD_PARTY_NOTICES.md'))
+    from(rootProject.file('licenses')) { into 'licenses' }
+}
+tasks.named('preBuild').configure { dependsOn 'packageLegal' }
+
+dependencies {
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.4.21'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20260814'
+}
+
+configurations.configureEach {
+    if (name in ['releaseRuntimeClasspath', 'debugUnitTestRuntimeClasspath']) {
+        resolutionStrategy.activateDependencyLocking()
+    }
+}
+
+tasks.register('inventory') {
+    def output = rootProject.layout.buildDirectory.dir('inventory')
+    outputs.dir(output)
+    outputs.upToDateWhen { false }
+    doLast {
+        def catalog = [:]
+        [
+            runtime: configurations.releaseRuntimeClasspath,
+            test: configurations.debugUnitTestRuntimeClasspath,
+            build: buildscript.configurations.classpath
+        ].each { scope, config ->
+            catalog[scope] = config.incoming.resolutionResult.allComponents
+                .collect { it.id }
+                .findAll { it instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier }
+                .collect { "pkg:maven/${it.group}/${it.module}@${it.version}".toString() }
+                .unique().sort()
+        }
+        def directory = output.get().asFile
+        directory.mkdirs()
+        new File(directory, 'maven-components.json').text = groovy.json.JsonOutput.prettyPrint(
+            groovy.json.JsonOutput.toJson(catalog)) + '\n'
+        def components = catalog.runtime.collect { purl ->
+            def parts = (purl - 'pkg:maven/').split('[/@]')
+            def component = [type: 'library', group: parts[0], name: parts[1], version: parts[2], purl: purl]
+            if (parts[0] in ['org.jetbrains.kotlin', 'org.jetbrains']) {
+                component.licenses = [[license: [id: 'Apache-2.0']]]
+            }
+            component
+        }
+        components.add([type: 'library', name: 'Primo ARM Miner SHA-256 and Scrypt BlockMix subset',
+            version: 'a099bea0461395fc5439b68a0e4bf234686e2a83',
+            licenses: [[expression: 'GPL-3.0-or-later']],
+            externalReferences: [[type: 'vcs', url: 'https://github.com/PrimoLab/primo-arm-miner/tree/a099bea0461395fc5439b68a0e4bf234686e2a83']]])
+        new File(directory, 'armine.cdx.json').text = groovy.json.JsonOutput.prettyPrint(
+            groovy.json.JsonOutput.toJson([bomFormat: 'CycloneDX', specVersion: '1.5', version: 1,
+                metadata: [component: [type: 'application', name: 'ARMine', version: android.defaultConfig.versionName,
+                    licenses: [[expression: 'GPL-3.0-or-later']], properties: [
+                        [name: 'armine:sourceRevision', value: gitSha],
+                        [name: 'armine:gradleVersion', value: gradle.gradleVersion],
+                        [name: 'armine:androidNdkVersion', value: android.ndkVersion]
+                    ]]],
+                components: components])) + '\n'
+    }
+}

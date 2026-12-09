@@ -1,0 +1,47 @@
+name: ARMine Android validation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install pinned Android toolchain
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.3.13750724' 'cmake;3.22.1'
+      - name: Native reference and sanitizer tests
+        run: scripts/test-native.sh
+      - name: Defensive source packaging tests
+        run: python3 -m unittest discover -s tests -p test_release_packaging.py
+      - name: Build host JNI library
+        run: |
+          cmake -S app/src/main/cpp -B build/host-native -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/host-native
+      - name: Test, lint, build and inventory
+        env:
+          ARMINE_GIT_SHA: ${{ github.sha }}
+        run: |
+          printf '%s  %s\n' 621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8 gradle/wrapper/gradle-wrapper.jar | sha256sum -c
+          ./gradlew --no-daemon --dependency-verification strict :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease :app:inventory -ParmineHostLibrary="$PWD/build/host-native"
+          scripts/verify-apks.sh
+          scripts/build-cli.sh
+      - name: Package local CI artifacts
+        run: |
+          python3 scripts/package-local.py
+          (cd out/v0.2.0 && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: armine-android-test-artifacts
+          path: out/v0.2.0/
+          retention-days: 7
+          if-no-files-found: error

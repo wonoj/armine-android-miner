@@ -1,0 +1,17 @@
+.gradle/
+.kotlin/
+**/build/
+**/.cxx/
+local.properties
+out/
+*.apk
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+__pycache__/
+.DS_Store

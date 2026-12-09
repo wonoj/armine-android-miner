@@ -1,0 +1,28 @@
+{
+  "retrieved_at_utc": "2026-12-09T05:22:15+00:00",
+  "retrieved_at_kst": "2026-12-09T14:22:15+09:00",
+  "exchanges": {
+    "upbit": {
+      "source": "https://api.upbit.com/v1/market/all",
+      "krw_count": 304,
+      "listed": {
+        "BTC": true,
+        "BCH": true,
+        "BSV": true,
+        "XEC": true,
+        "DOGE": true
+      }
+    },
+    "bithumb": {
+      "source": "https://api.bithumb.com/v1/market/all",
+      "krw_count": 487,
+      "listed": {
+        "BTC": true,
+        "BCH": true,
+        "BSV": true,
+        "XEC": true,
+        "DOGE": true
+      }
+    }
+  }
+}

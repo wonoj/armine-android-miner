@@ -1,0 +1,12 @@
+ARMine v0.2.0
+GNU General Public License version 3 or later
+
+ARMine is a separate modified work using code from
+Primo ARM Miner by PrimoLab (primolab.dev), copyright (C) 2026 PrimoLab.
+ARMine is not affiliated with or endorsed by PrimoLab.
+
+The incorporated SHA-256 compression and ARM64 Scrypt BlockMix code are
+from commit a099bea0461395fc5439b68a0e4bf234686e2a83.
+The PrimoLab section 7 terms, original notices and attribution are
+preserved in licenses/PrimoLab-NOTICE.txt and the incorporated files.
+See THIRD_PARTY_NOTICES.md and LICENSE for distribution details.
