@@ -3,24 +3,33 @@
 | Decision | Status | Basis |
 |---|---|---|
 | Software Implementation Readiness | PASS | 239 existing tests, eight security tests, strict build and Android ARM64 regression passed. |
-| Security Readiness | FAIL | Maintainer APK signing, trusted certificate fingerprint and signed APK verification remain BLOCKED. |
+| Security Readiness | PASS | Verified maintainer signature, certificate identity, signed runtime, dependency review, secret scans and final artifact checksums. |
 | Production Readiness | FAIL | Physical compatibility, sustained performance and actual thermal behavior remain NOT TESTED. |
-| Experimental GitHub Release Readiness | FAIL | The locally validated unsigned candidate awaits maintainer signing and signed-package regression. |
+| Experimental GitHub Release Readiness | PASS | Signed APK, runtime checks and all five release assets passed local verification. Publishing awaits authorization. |
 
 - [x] Review assets and trust boundaries, handle confirmed source issues and run host security regression.
 - [x] Build the Android ARM64 offline CLI, compare CLI bytes and audit the source archive.
 - [x] Rebuild both APKs and project SBOM, run strict dependency verification and its rejection test, Lint, local TLS and Android emulator regression.
-- [ ] Use the maintainer certificate to sign the verified unsigned release. Validate alignment, the trusted certificate fingerprint and install/run on a separate emulator.
-- [ ] Regenerate public checksums for the signed APK, CLI, exact corresponding source and SBOM. Record the trusted release certificate fingerprint.
+- [x] Recheck the frozen Git tree, corresponding source, unsigned APK and pre-signature SHA-256 manifest. Review the newly published Gradle advisories against the frozen build configuration.
+- [x] Boot a separate Android 15 ARM64 emulator for signed-APK verification.
+- [x] Verify the maintainer-signed APK, debug-certificate separation, exact APK ZIP payload, 16 KiB alignment and separate ARM64 emulator execution.
+- [x] Generate and verify public checksums for the signed APK, CLI, exact corresponding source and SBOM. Record the maintainer certificate SHA-256 in the release notes.
+- [x] Scan the final local publication history and release assets for secrets. Review current CVE, OSV, KEV and upstream advisories against the frozen build.
 - [ ] Obtain explicit approval for GitHub repository operations and release publishing. Hosted Actions execution is NOT TESTED.
 
-The local `out/release-closure` directory holds the hardened unsigned APK, CLI, exact source, SBOM and pre-signature checksums. `out/v0.2.0` retains the prior baseline. Preserve version 0.2.0 and the `dev.armine` application ID. The release target is GitHub Experimental Pre-release. [Current evidence](security/SECURITY_TEST_REPORT.md) · [Full gate matrix](security/SECURITY_CONTROL_MATRIX.md)
+The local `out/release-assets-v0.2.0` directory contains the five verified release assets. Verify the set in that directory with `shasum -a 256 -c SHA256SUMS`. The corresponding source archive preserves build commit `6a1af4d3163f2296ea2fd91833fd6029961255f5`. The local publication history adds release documentation to that commit. [Current evidence](security/SECURITY_TEST_REPORT.md) · [Full gate matrix](security/SECURITY_CONTROL_MATRIX.md)
 
-Before signing, verify the unsigned inputs with `shasum -a 256 -c SHA256SUMS`. Any subsequent source or Gradle dependency change requires strict build verification and updated pre-signature checksums. Keep publisher-reviewed verification metadata checked in. [Gradle dependency verification](https://docs.gradle.org/current/userguide/dependency_verification.html)
+```sh
+cd out/release-assets-v0.2.0
+shasum -a 256 -c SHA256SUMS
+apksigner verify --min-sdk-version 29 --verbose --print-certs armine-v0.2.0-release.apk
+```
 
-## Maintainer signing
+The maintainer certificate SHA-256 is `efcf8369727ab840342c25d13df170442a69f78b13f47cb81630473086b640c3`. GitHub-hosted Actions execution remains NOT TESTED.
 
-After the current build passes, reuse the existing trusted key if one exists. Check its public fingerprint against a trusted maintainer record. Run these commands in a local terminal. The tools prompt for passwords. Choose a strong unique passphrase and a secure backup outside Git and CI.
+## Maintainer signing for a future rebuild
+
+Keep publisher-reviewed Gradle verification metadata checked in. After strict build verification, verify the pre-signature checksums and use the existing trusted key in a local terminal. The tools prompt for passwords. [Gradle dependency verification](https://docs.gradle.org/current/userguide/dependency_verification.html)
 
 For a first signing key only, choose an existing private directory outside the repository. The check prevents writing over an existing key or symlink at the chosen path.
 
@@ -43,6 +52,8 @@ keystore=/absolute/path/outside-repository/armine-release.p12
 shasum -a 256 -c SHA256SUMS
 "$tools/zipalign" -c -P 16 4 armine-v0.2.0-release-unsigned.apk
 "$tools/apksigner" sign --ks "$keystore" --ks-key-alias armine-release \
+  --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
+  --v4-signing-enabled false \
   --out armine-v0.2.0-release.apk armine-v0.2.0-release-unsigned.apk
 "$tools/apksigner" verify --min-sdk-version 29 --verbose --print-certs armine-v0.2.0-release.apk
 "$tools/zipalign" -c -P 16 4 armine-v0.2.0-release.apk

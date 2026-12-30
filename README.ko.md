@@ -4,9 +4,9 @@
 
 [English](README.md) · [릴리스 노트](RELEASE_NOTES.md) · [테스트 보고서](docs/TEST_REPORT.md) · [공개 체크리스트](docs/RELEASE_CHECKLIST.md)
 
-ARMine은 루팅 없이 실행하는 Android ARM64 CPU 채굴 앱과 오프라인 진단 CLI다. v0.2.0은 최종 기능 버전이며 GitHub Experimental Pre-release 후보로 준비했다. 공개용 APK에는 유지관리자 서명이 필요하다.
+ARMine은 루팅 없이 실행하는 Android ARM64 CPU 채굴 앱과 오프라인 진단 CLI다. v0.2.0은 최종 기능 버전이다. 서명 후보는 GitHub Experimental Pre-release 공개 승인을 기다리고 있다.
 
-보안 강화 후보는 Android ARM64 에뮬레이터와 로컬 보안 검사를 통과했다. 유지관리자 서명 APK와 인증서 지문은 준비되지 않았다. 아래 벤치마크 표는 앞서 측정한 에뮬레이터 결과를 유지한다. [보안 검증 결과](docs/security/SECURITY_TEST_REPORT.md)
+커밋 `6a1af4d3163f2296ea2fd91833fd6029961255f5`에서 빌드한 유지관리자 서명 APK가 Android ARM64 에뮬레이터 시험과 로컬 보안 검사를 통과했다. 대응 소스 압축본은 이 빌드의 소스 스냅샷을 담는다. [릴리스 파일 식별 및 검증](RELEASE_NOTES.md)
 
 ## 기기 사양
 
@@ -48,10 +48,17 @@ DOGE는 Litecoin 부모 작업의 Scrypt 증명을 Dogecoin AuxPoW에 사용한�
 
 ## APK 설치 및 실행
 
-공개용 파일명은 `armine-v0.2.0-release.apk`다. 설치 전에 APK 체크섬과 서명자를 확인한다. 로컬 에뮬레이터에서는 디버그 APK를 빌드해 설치할 수 있다. `emulator-5554`는 사용 권한이 있는 ARM64 에뮬레이터의 일련번호로 바꾼다. [서명 및 체크섬](docs/RELEASE_CHECKLIST.md)
+`v0.2.0` 시험판이 공개되면 GitHub Release Assets에서 `armine-v0.2.0-release.apk`와 `SHA256SUMS`를 내려받는다. 체크섬과 서명자를 검증한 뒤 Android에서 APK를 연다. ADB로 설치할 경우 `emulator-5554`를 사용 권한이 있는 ARM64 에뮬레이터의 일련번호로 바꾼다. [서명 및 체크섬](docs/RELEASE_CHECKLIST.md)
 
 ```sh
-adb -s emulator-5554 install -r app/build/outputs/apk/debug/app-debug.apk
+awk '$2 == "armine-v0.2.0-release.apk"' SHA256SUMS | shasum -a 256 -c -
+apksigner verify --min-sdk-version 29 --print-certs armine-v0.2.0-release.apk
+```
+
+체크섬이 통과하고 인증서 지문이 아래 값과 일치하면 설치하고 실행한다.
+
+```sh
+adb -s emulator-5554 install -r armine-v0.2.0-release.apk
 adb -s emulator-5554 shell am start -n dev.armine/.MainActivity
 ```
 
@@ -76,7 +83,7 @@ BSV 기본 풀 운영사는 P2PKH 주소를 안내한다. DOGE는 고정 Litecoi
 CLI는 제한된 자체시험과 단일 헤더 해시를 실행한다. `sha256d` 또는 `scrypt`를 지정하고 80바이트 헤더를 16진수 160자로 입력한다. 출력은 해시 바이트를 순서대로 표시한다.
 
 ```sh
-adb -s emulator-5554 push out/v0.2.0/armine-v0.2.0-cli-android-arm64 /data/local/tmp/armine-cli
+adb -s emulator-5554 push armine-v0.2.0-cli-android-arm64 /data/local/tmp/armine-cli
 adb -s emulator-5554 shell chmod 755 /data/local/tmp/armine-cli
 adb -s emulator-5554 shell /data/local/tmp/armine-cli --self-test
 header=$(python3 -c 'print("00"*80)')
@@ -84,6 +91,8 @@ adb -s emulator-5554 shell /data/local/tmp/armine-cli --hash scrypt "$header"
 ```
 
 ## 벤치마크
+
+2026-12-30 KST에 유지관리자 서명 APK로 15초 오프라인 Smoke를 실행했다. Apple M4 Pro 호스트의 Android 15 / API 35 ARM64 에뮬레이터에 가상 CPU 4개와 메모리 4096 MiB를 사용했다. 평균은 BCH **24.922 MH/s**, DOGE **7.987 kH/s**였다. [서명 APK 시험 결과](docs/security/SECURITY_TEST_REPORT.md)
 
 2026-12-09 KST에 Apple M4 Pro 호스트의 Android 15 / API 35 ARM64 에뮬레이터에서 ARMine의 오프라인 Smoke를 실행했다. 가상 CPU 4개, 설정 메모리 4096 MiB, 활성 스레드 1개, 모의 센서를 사용했다. 실제 스마트폰의 지속 해시레이트와 벽면 전력은 NOT TESTED다. [원본 JSON 및 출처](benchmarks/) · [에뮬레이터 화면](docs/armine-v020-emulator.png)
 
@@ -134,7 +143,7 @@ python3 scripts/package-local.py
 
 포그라운드 실행 동의, 가려진 화면의 터치 차단, Stratum 및 JNI 입력 제한, 센서 누락 시 중단, 공개 소스 허용 목록을 적용한다. 실시간 연결은 선택한 TLS 풀로 향하며 풀은 공개 작업자 주소와 접속 정보를 받을 수 있다. DOGE는 공개 보상 주소도 보낸다. 앱은 최신 결과를 전용 저장소에 보관하고 사용자가 요청할 때 Android 파일 선택기로 내보낸다. 보고서에는 기기 모델과 측정값이 포함된다.
 
-공개 파일을 받으면 `shasum -a 256 -c SHA256SUMS`와 `apksigner verify --min-sdk-version 29 --print-certs armine-v0.2.0-release.apk`를 실행한다. 설치 전에 인증서의 SHA-256 지문을 유지관리자가 신뢰 가능한 경로에 게시한 값과 비교한다. [서명 및 검증](docs/RELEASE_CHECKLIST.md) · [취약점 신고](SECURITY.md)
+유지관리자 인증서 SHA-256 지문은 `efcf8369727ab840342c25d13df170442a69f78b13f47cb81630473086b640c3`이다. 설치 전에 `apksigner`가 표시하는 인증서 지문과 비교한다. 배포 파일 전체를 같은 디렉터리에 두고 `shasum -a 256 -c SHA256SUMS`를 실행하면 전체 파일을 검증할 수 있다. [서명 및 검증](docs/RELEASE_CHECKLIST.md) · [취약점 신고](SECURITY.md)
 
 ## 라이선스 및 출처
 

@@ -4,9 +4,9 @@
 
 [한국어](README.ko.md) · [Release notes](RELEASE_NOTES.md) · [Test report](docs/TEST_REPORT.md) · [Release checklist](docs/RELEASE_CHECKLIST.md)
 
-ARMine is a rootless Android ARM64 CPU miner with an offline diagnostic CLI. This v0.2.0 candidate targets a GitHub Experimental Pre-release. The APK requires a maintainer signature before publication. v0.2.0 is the final feature version.
+ARMine is a rootless Android ARM64 CPU miner with an offline diagnostic CLI. The signed v0.2.0 candidate is ready for an Experimental GitHub Pre-release upon maintainer authorization. v0.2.0 is the final feature version.
 
-The hardened candidate passed Android ARM64 emulator and local security checks. The maintainer-signed APK and certificate fingerprint are pending. The benchmark table retains the earlier emulator measurements. [Closure evidence](docs/security/SECURITY_TEST_REPORT.md)
+The signed release APK from commit `6a1af4d3163f2296ea2fd91833fd6029961255f5` passed Android ARM64 emulator and local security checks. The source archive preserves that build snapshot. [Release identity and verification](RELEASE_NOTES.md)
 
 ## Device requirements
 
@@ -48,10 +48,17 @@ Upbit and Bithumb official market APIs returned the following markets on **2026-
 
 ## Install and run
 
-The maintainer-signed release APK will be `armine-v0.2.0-release.apk`. Verify its checksum and signer before installing. For local emulator testing, build and install the debug APK. Replace `emulator-5554` with your authorized ARM64 emulator serial. [Signing and checksums](docs/RELEASE_CHECKLIST.md)
+When the `v0.2.0` pre-release is published, download `armine-v0.2.0-release.apk` and `SHA256SUMS` from its GitHub Release Assets. Verify the APK checksum and signer before opening it on Android. For ADB installation, use your authorized ARM64 emulator serial in place of `emulator-5554`. [Signing and checksums](docs/RELEASE_CHECKLIST.md)
 
 ```sh
-adb -s emulator-5554 install -r app/build/outputs/apk/debug/app-debug.apk
+awk '$2 == "armine-v0.2.0-release.apk"' SHA256SUMS | shasum -a 256 -c -
+apksigner verify --min-sdk-version 29 --print-certs armine-v0.2.0-release.apk
+```
+
+After the checksum passes and the certificate matches the fingerprint below, install and open the APK.
+
+```sh
+adb -s emulator-5554 install -r armine-v0.2.0-release.apk
 adb -s emulator-5554 shell am start -n dev.armine/.MainActivity
 ```
 
@@ -76,7 +83,7 @@ The BSV preset provider specifies P2PKH. DOGE uses the fixed Litecoin parent TLS
 The CLI runs bounded self-tests and hashes one 80-byte header supplied as 160 hex digits. The algorithms are `sha256d` and `scrypt`. The command prints digest bytes in hex order.
 
 ```sh
-adb -s emulator-5554 push out/v0.2.0/armine-v0.2.0-cli-android-arm64 /data/local/tmp/armine-cli
+adb -s emulator-5554 push armine-v0.2.0-cli-android-arm64 /data/local/tmp/armine-cli
 adb -s emulator-5554 shell chmod 755 /data/local/tmp/armine-cli
 adb -s emulator-5554 shell /data/local/tmp/armine-cli --self-test
 header=$(python3 -c 'print("00"*80)')
@@ -84,6 +91,8 @@ adb -s emulator-5554 shell /data/local/tmp/armine-cli --hash scrypt "$header"
 ```
 
 ## Benchmarks
+
+On 2026-12-30 KST the maintainer-signed APK averaged **24.922 MH/s** for BCH and **7.987 kH/s** for DOGE in 15-second offline Smoke runs on Android 15 / API 35 ARM64. The emulator had four vCPUs and 4096 MiB RAM on the Apple M4 Pro host. [Signed APK test evidence](docs/security/SECURITY_TEST_REPORT.md)
 
 ARMine offline Smoke measurements on 2026-12-09 KST ran in Android 15 / API 35 ARM64 Emulator hosted on Apple M4 Pro, with four vCPUs, 4096 MiB configured RAM, one active worker and simulated sensors. Wall power and sustained physical hashrate are NOT TESTED. [Raw JSON and provenance](benchmarks/) · [Emulator screenshot](docs/armine-v020-emulator.png)
 
@@ -134,7 +143,7 @@ python3 scripts/package-local.py
 
 Foreground consent, touch obscuration checks, bounded Stratum frames and JNI inputs, conservative sensor handling, and a source allowlist limit exposure. Live traffic goes to the selected direct TLS pool. It receives the public worker and connection metadata, and DOGE also supplies its public reward address. The app retains the latest report in private storage and only exports it through the Android picker on request. Reports contain device model and performance details.
 
-For a published release, run `shasum -a 256 -c SHA256SUMS`, then `apksigner verify --min-sdk-version 29 --print-certs armine-v0.2.0-release.apk`. Compare the certificate's SHA-256 fingerprint with the maintainer's trusted published value before installing. [Signing and verification](docs/RELEASE_CHECKLIST.md) · [Vulnerability reporting](SECURITY.md)
+The maintainer certificate SHA-256 is `efcf8369727ab840342c25d13df170442a69f78b13f47cb81630473086b640c3`. Compare it with the certificate digest reported by `apksigner` before installing. With all release files in the same directory, run `shasum -a 256 -c SHA256SUMS` to verify the full set. [Signing and verification](docs/RELEASE_CHECKLIST.md) · [Vulnerability reporting](SECURITY.md)
 
 ## License and upstream
 

@@ -1,5 +1,26 @@
 # Security remediation closure test report
 
+## Final post-signing validation
+
+On 2026-12-30 KST, the signed APK DEX, CycloneDX SBOM and all 82 corresponding source entries matched build commit `6a1af4d3163f2296ea2fd91833fd6029961255f5`. The APK ZIP entries, including executable code, native objects, Manifest and resources, matched the verified unsigned input byte for byte. Android Build Tools 36.0.0 verified APK Signature Scheme v3 for min API 29. AAPT verified `dev.armine`, version `0.2.0`, code `3`, target API 36, ARM64 ABI and release Manifest controls. ZIP alignment and all three AArch64 ELF LOAD segments met 16 KiB alignment.
+
+The RSA 3072 release certificate SHA-256 is `efcf8369727ab840342c25d13df170442a69f78b13f47cb81630473086b640c3`. It differs from the previous ARMine debug certificate. The emulator verified APK SHA-256 `93e3fa8b945e8f4d2efa0cfd9be8a99e858727349ae568ae8c40ba4e1d7a7e7f`, which matches the staged release APK. Gitleaks 8.30.1 reported zero findings in the extracted corresponding source, local publication Git history and release asset set. All four payload checksums in the public `SHA256SUMS` passed. The 600 published dependency digests and CycloneDX runtime entries matched the established evidence.
+
+The signed APK installed and opened on a separate Android 15 / API 35 ARM64 AVD with four vCPUs and 4096 MiB RAM on an Apple M4 Pro. The UI disabled Start before consent and showed positive hashrates on the completed 15-second offline Smoke profiles.
+
+| Signed APK profile | Algorithm | Mean |
+|---|---|---:|
+| BCH | SHA-256d | 24,922,078 H/s |
+| DOGE | Scrypt | 7,987 H/s |
+
+Manual Stop, simulated Android SEVERE thermal stop, fresh consent after a stop and Home navigation stop passed. A transient BCH UI idle warning recovered during the test. The application version and build sources were unchanged, so the earlier 239 functional and eight security tests remain applicable. GitHub-hosted CI, physical performance and safety, live accepted shares and payouts remain NOT TESTED.
+
+On 2026-12-30 UTC, OSV returned zero matches for the 117 audited Maven coordinates and the pinned PrimoLab commit. The CISA KEV snapshot 2026.12.29 contained 1,874 entries, with no match among the CVE IDs reviewed. PrimoLab's advisory page listed no published advisories. Bouncy Castle 1.87 is outside the published affected versions for CVE-2026-8763. [CISA KEV](https://github.com/cisagov/kev-data) · [PrimoLab advisories](https://github.com/PrimoLab/primo-arm-miner/security/advisories) · [Bouncy Castle release notes](https://www.bouncycastle.org/download/bouncy-castle-java/)
+
+Gradle 9.9.3 remains in the affected version ranges for GHSA-586q-8676-p43g and GHSA-882j-w269-vr32. ARMine uses Groovy build scripts and has neither precompiled Kotlin DSL script plugins nor `includeModule` filters. Gradle 9.9.4 also replaces vulnerable bundled Commons Codec, MINA SSHD and dd-plist versions. The publisher-verified 9.9.3 ZIP contained those legacy build-tool libraries. The reviewed build uses HTTPS artifact repositories and has no SSH/SFTP server, Xcode generation tasks or Commons Codec BLAKE3 use. The signed APK contains Kotlin runtime and the ARMine AArch64 native library. These build-tool exposures remain relevant if the distribution is used for other workflows. The audited ARMine release scope had no newly identified publication blocker. [Kotlin DSL advisory](https://github.com/gradle/gradle/security/advisories/GHSA-586q-8676-p43g) · [Repository filter advisory](https://github.com/gradle/gradle/security/advisories/GHSA-882j-w269-vr32) · [Bundled dependency fixes](https://docs.gradle.org/9.9.4/release-notes.html)
+
+## Established build validation
+
 2026-12-10 KST. Build validation ran on macOS 26.5.1 arm64, Apple M4 Pro, Homebrew JDK 17.0.19, Gradle 9.9.3, AGP 9.3.3, Kotlin 2.4.21, Android SDK/Build Tools 36, NDK 27.3.13750724 and CMake 3.22.1. The 9.5.1 build was not rerun.
 
 ## Previous execution blockers
@@ -25,7 +46,7 @@
 | Native and APK properties | NDK library and CLI are AArch64. Checked ABI, `dev.armine`, version 0.2.0/3, min 29 and target 36, permissions and merged manifest, release non-debuggability and 16 KiB ZIP/ELF alignment. Debug signatures apply to test builds. |
 | Dependency verification | 600 artifacts, including host-specific AAPT2 classifiers, verified before installing metadata. Publisher SHA-256 matched 239 artifacts. Another 361 matched a separately retrieved artifact from its publisher over TLS. Strict verification rejected an intentionally wrong Kotlin stdlib digest in a separate copy. |
 | Supply chain | [OSV evidence](../research/osv-security-closure.json), [CISA KEV](https://github.com/cisagov/kev-data), pinned PrimoLab source, original notices, matching Gradle JAR/ZIP hashes and immutable GitHub Actions pins. Hosted Actions run NOT TESTED. |
-| Signing | BLOCKED pending maintainer key and direct password entry in a local terminal. Debug and synthetic instrumentation identities were isolated. No release certificate fingerprint was generated. |
+| Signing | PASS. Maintainer APK Signature Scheme v3, RSA 3072, exact signed payload, separate emulator execution and release asset checksum validation. |
 
 ## Reproduction commands
 
