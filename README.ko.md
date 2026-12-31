@@ -4,7 +4,7 @@
 
 [English](README.md) · [릴리스 노트](RELEASE_NOTES.md) · [테스트 보고서](docs/TEST_REPORT.md) · [공개 체크리스트](docs/RELEASE_CHECKLIST.md)
 
-ARMine은 루팅 없이 실행하는 Android ARM64 CPU 채굴 앱과 오프라인 진단 CLI다. v0.2.0은 최종 기능 버전이다. 서명 후보는 GitHub Experimental Pre-release 공개 승인을 기다리고 있다.
+ARMine은 루팅 없이 실행하는 Android ARM64 CPU 채굴 앱과 오프라인 진단 CLI다. `v0.2.0`은 최종 기능 버전이며 GitHub에 Experimental Pre-release로 공개됐다.
 
 커밋 `6a1af4d3163f2296ea2fd91833fd6029961255f5`에서 빌드한 유지관리자 서명 APK가 Android ARM64 에뮬레이터 시험과 로컬 보안 검사를 통과했다. 대응 소스 압축본은 이 빌드의 소스 스냅샷을 담는다. [릴리스 파일 식별 및 검증](RELEASE_NOTES.md)
 
@@ -48,7 +48,7 @@ DOGE는 Litecoin 부모 작업의 Scrypt 증명을 Dogecoin AuxPoW에 사용한�
 
 ## APK 설치 및 실행
 
-`v0.2.0` 시험판이 공개되면 GitHub Release Assets에서 `armine-v0.2.0-release.apk`와 `SHA256SUMS`를 내려받는다. 체크섬과 서명자를 검증한 뒤 Android에서 APK를 연다. ADB로 설치할 경우 `emulator-5554`를 사용 권한이 있는 ARM64 에뮬레이터의 일련번호로 바꾼다. [서명 및 체크섬](docs/RELEASE_CHECKLIST.md)
+[ARMine v0.2.0 Experimental Pre-release](https://github.com/wonoj/armine-android-miner/releases/tag/v0.2.0)의 **Assets**에서 `armine-v0.2.0-release.apk`와 `SHA256SUMS`를 내려받는다. 체크섬과 서명자를 검증한 뒤 Android에서 APK를 연다. ADB로 설치할 경우 `emulator-5554`를 사용 권한이 있는 ARM64 에뮬레이터의 일련번호로 바꾼다. [서명 및 체크섬](docs/RELEASE_CHECKLIST.md)
 
 ```sh
 awk '$2 == "armine-v0.2.0-release.apk"' SHA256SUMS | shasum -a 256 -c -

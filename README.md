@@ -4,7 +4,7 @@
 
 [한국어](README.ko.md) · [Release notes](RELEASE_NOTES.md) · [Test report](docs/TEST_REPORT.md) · [Release checklist](docs/RELEASE_CHECKLIST.md)
 
-ARMine is a rootless Android ARM64 CPU miner with an offline diagnostic CLI. The signed v0.2.0 candidate is ready for an Experimental GitHub Pre-release upon maintainer authorization. v0.2.0 is the final feature version.
+ARMine is a rootless Android ARM64 CPU miner with an offline diagnostic CLI. Version `v0.2.0` is the final feature version and is available on GitHub as an Experimental Pre-release.
 
 The signed release APK from commit `6a1af4d3163f2296ea2fd91833fd6029961255f5` passed Android ARM64 emulator and local security checks. The source archive preserves that build snapshot. [Release identity and verification](RELEASE_NOTES.md)
 
@@ -48,7 +48,7 @@ Upbit and Bithumb official market APIs returned the following markets on **2026-
 
 ## Install and run
 
-When the `v0.2.0` pre-release is published, download `armine-v0.2.0-release.apk` and `SHA256SUMS` from its GitHub Release Assets. Verify the APK checksum and signer before opening it on Android. For ADB installation, use your authorized ARM64 emulator serial in place of `emulator-5554`. [Signing and checksums](docs/RELEASE_CHECKLIST.md)
+Download `armine-v0.2.0-release.apk` and `SHA256SUMS` from the **Assets** section of the [ARMine v0.2.0 Experimental Pre-release](https://github.com/wonoj/armine-android-miner/releases/tag/v0.2.0). Verify the APK checksum and signer before opening it on Android. For ADB installation, use your authorized ARM64 emulator serial in place of `emulator-5554`. [Signing and checksums](docs/RELEASE_CHECKLIST.md)
 
 ```sh
 awk '$2 == "armine-v0.2.0-release.apk"' SHA256SUMS | shasum -a 256 -c -
