@@ -2,7 +2,7 @@
 
 > Experimental software. Tested in an Android ARM64 emulator only. Physical smartphone compatibility, sustained hashrate, live mining share acceptance, and actual payouts have not been verified. Cryptocurrency mining may cause excessive heat, battery degradation, and financial loss.
 
-[한국어](README.ko.md) · [Release notes](RELEASE_NOTES.md) · [Test report](docs/TEST_REPORT.md) · [Release checklist](docs/RELEASE_CHECKLIST.md)
+[한국어](README.ko.md) · [Mobile user guide](docs/USER_GUIDE.md) · [Release notes](RELEASE_NOTES.md) · [Test report](docs/TEST_REPORT.md) · [Release checklist](docs/RELEASE_CHECKLIST.md)
 
 ARMine is a rootless Android ARM64 CPU miner with an offline diagnostic CLI. Version `v0.2.0` is the final feature version and is available on GitHub as an Experimental Pre-release.
 
